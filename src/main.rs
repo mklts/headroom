@@ -1,6 +1,7 @@
 #[cfg_attr(target_os = "macos", path = "macos/a11y.rs")]
 mod a11y;
 mod anim;
+mod app_icons;
 #[cfg_attr(target_os = "macos", path = "macos/collect.rs")]
 mod collect;
 #[cfg_attr(target_os = "macos", path = "macos/cpu.rs")]
@@ -37,6 +38,7 @@ use gpui::{
 use futures::StreamExt;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 
+use app_icons::AppIcons;
 use collect::{Collector, Insight, Kill, Level, OomdPolicy, Snapshot, fmt_kib};
 use settings::{BarItem, Settings};
 
@@ -126,6 +128,7 @@ pub struct Monitor {
     pub cpu_insights: Vec<Insight>,
     pub gpu_insights: Vec<Insight>,
     pub snap: Snapshot,
+    pub app_icons: AppIcons,
     pub kills: Vec<Kill>,
     pub insights: Vec<Insight>,
     pub policy: OomdPolicy,
@@ -537,6 +540,7 @@ fn main() {
                 cpu_insights: Vec::new(),
                 gpu_insights: Vec::new(),
                 snap: Snapshot::default(),
+                app_icons: AppIcons::default(),
                 kills: Vec::new(),
                 insights: Vec::new(),
                 policy,
@@ -607,7 +611,12 @@ fn main() {
                         let _ = t.send(open);
                     }
                 }
-                let tab = m.read_with(cx, |m, _| m.tab).unwrap_or_default();
+                let (tab, previous_icons) = m
+                    .read_with(cx, |m, _| {
+                        let icons = (open && !demo && !m.show_settings).then(|| m.app_icons.clone());
+                        (m.tab, icons)
+                    })
+                    .unwrap_or_default();
                 let want_cpu = open && tab == Tab::Cpu;
                 // Linux samples GPU on demand. The Mac Dock uses it on every refresh.
                 let bar_gpu = has_tray && m.read_with(cx, |m, _| m.settings.bar_gpu).unwrap_or(false);
@@ -621,7 +630,7 @@ fn main() {
                 if full {
                     full_at = Instant::now();
                 }
-                let snap = cx
+                let (snap, app_icons) = cx
                     .background_executor()
                     .spawn(async move {
                         let mut c = c.lock().unwrap();
@@ -629,11 +638,13 @@ fn main() {
                         if open && !demo {
                             s.board = board.lock().unwrap().clone();
                         }
-                        s
+                        let icons = previous_icons.map_or_else(AppIcons::default, |icons| icons.updated(&s, tab));
+                        (s, icons)
                     })
                     .await;
                 let Ok(state) = m.update(cx, |m, cx| {
                     m.apply(snap, None);
+                    m.app_icons.replace(app_icons, cx);
                     #[cfg(target_os = "macos")]
                     dock.sample(&m.snap);
                     if open {
