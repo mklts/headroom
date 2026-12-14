@@ -184,6 +184,17 @@ pub const NO_QUIT: &[&str] = &[
 
 const COLS: [f32; 6] = [70., 64., 64., 88., 72., 56.];
 
+fn reveal_on_double_click(pids: &[i32]) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut gpui::App) + 'static {
+    let pids = pids.to_vec();
+    move |event, _, cx| {
+        if event.click_count() == 2 && !crate::demo::on()
+            && let Some(path) = crate::reveal::location(&pids)
+        {
+            cx.reveal_path(&path);
+        }
+    }
+}
+
 fn app_name(name: &str, icons: &AppIcons) -> gpui::Div {
     let icon = if let Some(image) = icons.get(name) {
         img(image).size(px(18.)).into_any_element()
@@ -229,6 +240,7 @@ fn app_row(a: &AppUse, icons: &AppIcons, pending: Option<&str>, monitor: &Entity
     div()
         .id(ElementId::Name(format!("app-{name}").into()))
         .group(group.clone())
+        .on_click(reveal_on_double_click(&a.pids))
         .flex()
         .items_center()
         .gap_3()
@@ -286,6 +298,7 @@ fn app_row(a: &AppUse, icons: &AppIcons, pending: Option<&str>, monitor: &Entity
                             .child("Quit")
                     })
                     .on_click(move |_, _, cx| {
+                        cx.stop_propagation();
                         let name = name.clone();
                         m.update(cx, |m, cx| m.quit_click(&name, cx));
                     }),
@@ -529,6 +542,7 @@ fn cpu_row(a: &CpuApp, icons: &AppIcons, gpu: Option<f32>, pending: Option<&str>
     div()
         .id(ElementId::Name(format!("cpu-{name}").into()))
         .group(group.clone())
+        .on_click(reveal_on_double_click(&a.pids))
         .flex()
         .items_center()
         .gap_3()
@@ -576,6 +590,7 @@ fn cpu_row(a: &CpuApp, icons: &AppIcons, gpu: Option<f32>, pending: Option<&str>
                             .child("Quit")
                     })
                     .on_click(move |_, _, cx| {
+                        cx.stop_propagation();
                         let name = name.clone();
                         m.update(cx, |m, cx| m.quit_click(&name, cx));
                     }),
@@ -798,6 +813,7 @@ fn quit_button(id: String, name: String, confirming: bool, group: SharedString, 
                 .child("Quit")
         })
         .on_click(move |_, _, cx| {
+            cx.stop_propagation();
             let name = name.clone();
             m.update(cx, |m, cx| m.quit_click(&name, cx));
         })
@@ -810,6 +826,7 @@ fn gpu_row(a: &GpuApp, icons: &AppIcons, pending: Option<&str>, monitor: &Entity
     div()
         .id(ElementId::Name(format!("gpu-{}", a.name).into()))
         .group(group.clone())
+        .on_click(reveal_on_double_click(&a.pids))
         .flex()
         .items_center()
         .gap_3()

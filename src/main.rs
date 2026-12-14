@@ -10,6 +10,7 @@ mod demo;
 #[cfg(target_os = "macos")]
 #[path = "macos/dock.rs"]
 mod dock;
+mod reveal;
 #[cfg_attr(target_os = "macos", path = "macos/gpu.rs")]
 mod gpu;
 #[cfg(target_os = "macos")]
