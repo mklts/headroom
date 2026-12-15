@@ -1,5 +1,8 @@
 use std::path::PathBuf;
 
+#[cfg(windows)]
+use crate::tray::executable as target;
+
 #[cfg(target_os = "macos")]
 fn target(pid: i32) -> Option<PathBuf> {
     let path = crate::collect::executable_path(pid)?;

@@ -8,6 +8,7 @@ use crate::{Tab, collect::Snapshot};
 
 #[cfg_attr(target_os = "linux", path = "linux/app_icons.rs")]
 #[cfg_attr(target_os = "macos", path = "macos/app_icons.rs")]
+#[cfg_attr(windows, path = "windows/app_icons.rs")]
 mod platform;
 
 pub const APP_ROWS: usize = 20;
