@@ -40,6 +40,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.name }}
+          cache-on-failure: true
       - name: Install Linux build and packaging tools
         if: runner.os == 'Linux'
         run: |
@@ -53,7 +54,7 @@ jobs:
           ./macos/build-app.sh
           cargo test --release --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
           app=target/macos/Headroom.app
-          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/headroom"
+          lipo "$app/Contents/MacOS/headroom" -verify_arch "${{ matrix.arch }}"
           "$app/Contents/MacOS/headroom" --demo --dump > report.txt
           grep '^RAM ' report.txt
           mkdir dist dmg

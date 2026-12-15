@@ -36,7 +36,7 @@ Architecture: amd64
 Maintainer: mklts <4997065+mklts@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: $deps, libxkbcommon-x11-0, libvulkan1, libwayland-client0
+Depends: $deps, libvulkan1, libwayland-client0
 Description: Desktop monitor for memory, CPU and GPU usage
 CONTROL
 dpkg-deb --build --root-owner-group root "$out/headroom-amd64.deb"
