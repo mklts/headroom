@@ -2557,6 +2557,7 @@ dependencies = [
  "cocoa 0.26.0",
  "core-foundation 0.10.0",
  "core-graphics 0.24.0",
+ "embed-resource",
  "foreign-types",
  "freedesktop-desktop-entry",
  "freedesktop-icons",
