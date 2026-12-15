@@ -7,6 +7,24 @@ that shows where your RAM, CPU and GPU go, and on Linux why the system is killin
 It is built to be left running: on Linux about 0.05% CPU in the tray and around 1% with the
 window open.
 
+## Downloads
+
+| Platform | Latest build from this fork’s `main` |
+|---|---|
+| macOS · Apple Silicon | [Download DMG](https://github.com/mklts/headroom/releases/download/latest/Headroom-macOS-arm64.dmg) |
+| macOS · Intel | [Download DMG](https://github.com/mklts/headroom/releases/download/latest/Headroom-macOS-x64.dmg) |
+| Windows · x64 | [Download ZIP](https://github.com/mklts/headroom/releases/download/latest/Headroom-Windows-x64.zip) |
+| Linux · x64 | [Download AppImage](https://github.com/mklts/headroom/releases/download/latest/Headroom-Linux-x64.AppImage) |
+| Debian / Ubuntu · amd64 | [Download DEB](https://github.com/mklts/headroom/releases/download/latest/headroom-amd64.deb) |
+
+[All releases](https://github.com/mklts/headroom/releases) · [SHA-256 checksums](https://github.com/mklts/headroom/releases/download/latest/SHA256SUMS)
+
+- **macOS** — Open the DMG and drag Headroom into Applications. The app is ad-hoc signed and has no Apple notarization. macOS may ask you to approve it under System Settings → Privacy & Security.
+- **Windows** — Extract the ZIP and run `Headroom.exe`. The executable is unsigned and SmartScreen may show a warning.
+- **Linux** — Run `chmod +x Headroom-Linux-x64.AppImage`, then `./Headroom-Linux-x64.AppImage`. On Debian or Ubuntu, install the package with `sudo apt install ./headroom-amd64.deb`. Both builds target Ubuntu 22.04 or compatible newer systems and use the host graphics drivers.
+
+GitHub Actions refreshes these links after all four builds pass on `main`. Pushing a version tag such as `v0.2.0` publishes a separate release with its own downloads.
+
 ![The Memory tab: RAM in use, memory pressure, what needs attention and RAM per app](docs/screenshot-memory.png)
 
 | CPU | GPU | Settings |
@@ -68,7 +86,7 @@ and in `%APPDATA%\headroom\settings` on Windows.
 
 ## macOS
 
-Headroom runs on Apple Silicon and builds with only the Command Line Tools; Xcode is not
+Headroom runs on Apple Silicon and Intel Macs and builds with only the Command Line Tools; Xcode is not
 needed, because gpui's shaders are compiled at launch.
 
 - **Menu bar item**: the chosen values appear in CPU, RAM, GPU order, with the same colours
@@ -204,7 +222,7 @@ PowerShell waits for the GUI executable to finish.
 On macOS, with Rust and the Command Line Tools installed:
 
 ```bash
-git clone https://github.com/bernisnukic/headroom
+git clone https://github.com/mklts/headroom
 cd headroom
 ./macos/build-app.sh
 open target/macos/Headroom.app
@@ -217,7 +235,7 @@ an ad-hoc signature for local use. It places `Headroom.app` under `target/macos`
 On Linux:
 
 ```bash
-git clone https://github.com/bernisnukic/headroom
+git clone https://github.com/mklts/headroom
 cd headroom
 ./install.sh --autostart
 ```
